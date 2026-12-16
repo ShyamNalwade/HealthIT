@@ -69,7 +69,8 @@ var C=function(t){return {c:t}};
 var N=function(tag,kids,attrs,self){return {tag:tag,kids:kids||[],attrs:attrs||"",self:!!self}};
 var DATA=N("ClinicalDocument",[
   C("HEADER: participants"),
-  N("recordTarget"),N("author"),N("dataEnterer"),N("informant"),N("custodian"),
+  N("recordTarget"),C("It stores the patient details like demographics"),
+  ,N("author"),N("dataEnterer"),N("informant"),N("custodian"),
   N("legalAuthenticator"),N("authenticator"),N("participant"),
   C("HEADER: related acts"),
   N("inFulfillmentOf"),N("documentationOf"),N("authorization"),N("componentOf"),
