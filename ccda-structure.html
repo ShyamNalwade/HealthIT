@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C-CDA document structure</title>
+<meta name="claude:search" content="An interactive, collapsible XML tree of the C-CDA (Consolidated CDA) clinical document architecture. Click any tag to expand or collapse it, or use Expand all and Collapse all. Each tag has a plain-language description of its purpose, covering header participants, related acts, and the structured or non-XML body. Resembles an XML viewer or outline.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f7f8fa; --panel:#ffffff; --fg:#1d2433; --muted:#6a7488; --line:#d9dee8;
+  --tag:#0b5cad; --attr:#8a4b00; --accent:#0b5cad; --hover:#eaf1fb; --note:#2f7d4f;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --panel:#1a202a; --fg:#e4e8f0; --muted:#8e99ad; --line:#2c3545;
+    --tag:#7db4f2; --attr:#e0a867; --accent:#7db4f2; --hover:#232c3a; --note:#79c496;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a202a; --fg:#e4e8f0; --muted:#8e99ad; --line:#2c3545;
+  --tag:#7db4f2; --attr:#e0a867; --accent:#7db4f2; --hover:#232c3a; --note:#79c496;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px;font-weight:650}
+p.sub{margin:0 0 16px;color:var(--muted);font-size:.95rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button.ctl{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;cursor:pointer}
+button.ctl:hover{background:var(--hover)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 12px;overflow-x:auto;
+  font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.kids{margin-left:22px;border-left:1px solid var(--line);padding-left:10px}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 4px}
+.tg{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;padding:0 4px;border-radius:4px;white-space:nowrap}
+.tg:hover{background:var(--hover)}
+.tg:focus-visible{outline:2px solid var(--accent)}
+.car{display:inline-block;width:1em;color:var(--muted);transition:transform .15s;text-align:center}
+.node.open>.row .car{transform:rotate(90deg)}
+.nm{color:var(--tag)} .at{color:var(--attr)} .pn{color:var(--muted)}
+.tagline{white-space:nowrap}
+.dots{color:var(--muted);padding:0 4px}
+.ds{color:var(--note);font:.85rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;flex:1 1 220px;min-width:0;padding-left:6px}
+.cm{color:var(--note);font-style:italic;padding-left:20px;margin:6px 0 2px}
+.leafpad{display:inline-block;width:1em;margin-right:5px}
+.kids,.close{display:none}
+.node.open>.kids{display:block}
+.node.open>.close{display:block;padding-left:20px}
+@media (prefers-reduced-motion:reduce){.car{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>C-CDA document structure</h1>
+  <p class="sub">Select any tag to expand or collapse it. The green note beside each tag explains its purpose.</p>
+  <div class="bar">
+    <button class="ctl" id="exp">Expand all</button>
+    <button class="ctl" id="col">Collapse all</button>
+  </div>
+  <div class="tree" id="tree" role="tree" aria-label="C-CDA XML structure"></div>
+</main>
+<script>
+var C=function(t){return {c:t}};
+// N(tag, children, attributes, selfClosing, description)
+var N=function(tag,kids,attrs,self,desc){return {tag:tag,kids:kids||[],attrs:attrs||"",self:!!self,desc:desc||""}};
+var DATA=N("ClinicalDocument",[
+  C("HEADER: participants"),
+  N("recordTarget",null,"",false,"Stores patient details, such as demographics."),
+  N("author",null,"",false,"The person who composed the document, such as a nurse or physician."),
+  N("dataEnterer",null,"",false,"The person who entered or transcribed the information into the document."),
+  N("informant",null,"",false,"A person who communicated symptoms on behalf of the patient when the patient is unable to communicate."),
+  N("custodian",null,"",false,"A C-CDA document is a transformation of the original document composed by the author. The custodian is the party that owns the original document."),
+  N("legalAuthenticator",null,"",false,"A person who can legally authenticate the accuracy and completeness of the information in the document."),
+  N("authenticator",null,"",false,"A person who can authenticate the accuracy and completeness of the information in the document, but not legally."),
+  N("participant",null,"",false,"Other parties involved. They are the list of related acts defined below."),
+  C("HEADER: related acts"),
+  N("inFulfillmentOf",null,"",false,"Identifies the medical order for which this instance of the document was created."),
+  N("documentationOf",null,"",false,"Identifies the medical activity that is documented by this document instance."),
+  N("authorization"),
+  N("componentOf",null,"",false,"Identifies the details of the encounter for which this document instance is created."),
+  C("BODY"),
+  N("component",[
+    C("Use either structuredBody or nonXMLBody"),
+    N("structuredBody",[
+      N("component",[
+        N("section",[
+          N("text",null,"",false,"Holds human-readable narrative text or a binary object."),
+          N("entry",[
+            C("encounter, social history, procedure, observation, and more"),
+            N("encounter",[
+              N("originalText",[
+                N("reference",[],' value="text referencevalue"',true,"Refers to related details in other sections. For example, it links an observation or procedure to a specific encounter out of a list of encounters.")
+              ])
+            ])
+          ],"",false,"Holds machine-readable coded information.")
+        ])
+      ],"",false,"Repeats for each section, such as encounter, social history, or observation."),
+      N("component",[N("section")])
+    ],"",false,"Stores details in an HTML-like structure: table, list, paragraph, audio, and so on."),
+    C("or"),
+    N("nonXMLBody")
+  ],"",false,"Document-level body section.")
+],' xmlns="urn:hl7-org:v3" xmlns:sdtc="urn:hl7-org:sdtc"',false,"Root element, at document level.");
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function attrHtml(a){
+  return a.replace(/([\w:]+)="([^"]*)"/g,function(_,k,v){return ' <span class="at">'+esc(k)+'="'+esc(v)+'"</span>'}).replace(/^\s+/,"")
+}
+function open(tag,attrs){return '<span class="pn">&lt;</span><span class="nm">'+tag+'</span>'+(attrs?' '+attrHtml(attrs):'')+'<span class="pn">&gt;</span>'}
+function close(tag){return '<span class="pn">&lt;/</span><span class="nm">'+tag+'</span><span class="pn">&gt;</span>'}
+function descEl(n){
+  if(!n.desc)return null;
+  var s=document.createElement("span");s.className="ds";s.textContent="\u2192 "+n.desc;return s;
+}
+
+function build(n,parent){
+  if(n.c!==undefined){
+    var d=document.createElement("div");d.className="cm";d.textContent="<!-- "+n.c+" -->";parent.appendChild(d);return;
+  }
+  var node=document.createElement("div");node.className="node";
+  var row=document.createElement("div");row.className="row";
+  var has=n.kids.length>0;
+  if(has){
+    var b=document.createElement("button");b.className="tg";b.setAttribute("role","treeitem");
+    b.setAttribute("aria-expanded","true");
+    b.innerHTML='<span class="car">&#9656;</span>'+open(n.tag,n.attrs)+'<span class="dots">&hellip;</span><span class="inlineclose">'+close(n.tag)+'</span>';
+    row.appendChild(b);
+    b.addEventListener("click",function(){toggle(node)});
+  }else{
+    var t=document.createElement("span");t.className="tagline";
+    t.innerHTML='<span class="leafpad"></span>'+(n.self?'<span class="pn">&lt;</span><span class="nm">'+n.tag+'</span> '+attrHtml(n.attrs)+'<span class="pn">/&gt;</span>':open(n.tag,n.attrs)+close(n.tag));
+    row.appendChild(t);
+  }
+  var ds=descEl(n);if(ds)row.appendChild(ds);
+  node.appendChild(row);
+  if(has){
+    var kids=document.createElement("div");kids.className="kids";
+    n.kids.forEach(function(k){build(k,kids)});
+    node.appendChild(kids);
+    var cl=document.createElement("div");cl.className="close";cl.innerHTML=close(n.tag);
+    node.appendChild(cl);
+  }
+  parent.appendChild(node);
+  if(has) setState(node,true);
+}
+function setState(node,on){
+  node.classList.toggle("open",on);
+  var b=node.querySelector(":scope>.row .tg");
+  if(!b)return;
+  b.setAttribute("aria-expanded",on?"true":"false");
+  // collapsed: show dots and closing tag on one line
+  b.querySelector(".dots").style.display=on?"none":"inline";
+  b.querySelector(".inlineclose").style.display=on?"none":"inline";
+}
+function toggle(node){setState(node,!node.classList.contains("open"))}
+function all(on){
+  document.querySelectorAll(".node").forEach(function(n){
+    if(!n.querySelector(":scope>.kids"))return;
+    // keep the root open so something is always visible
+    setState(n,n.parentElement.id==="tree"?true:on);
+  });
+}
+var tree=document.getElementById("tree");
+build(DATA,tree);
+document.getElementById("exp").onclick=function(){all(true)};
+document.getElementById("col").onclick=function(){all(false)};
+</script>
+</body>
+</html>
